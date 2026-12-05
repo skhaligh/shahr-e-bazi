@@ -71,5 +71,5 @@ render();
 
 fetch('data/built.json').then((r) => (r.ok ? r.json() : [])).then((list) => { built = Array.isArray(list) ? list : []; renderWall(); }).catch(() => {});
 
-startApp({ warm: GAMES.flatMap((g) => (g.variants ? g.variants.map((v) => v.path) : [gamePath(g)])) });
+startApp({ warm: GAMES.flatMap((g) => [...(g.variants ? g.variants.map((v) => v.path) : [gamePath(g)]), ...(g.also || [])]) });
 flush();

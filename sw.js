@@ -3,7 +3,7 @@
 // A game's own page: fresh when online too, so a fix reaches the kids the first time they open it.
 // A game's other files and fonts: saved copy first (big, rarely change), refreshed in the background.
 // Bump VERSION whenever site files change, so installed copies pick up the new ones.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = 'shahr-shell-' + VERSION;
 const GAMES_CACHE = 'shahr-games'; // same name as in js/app.js
 

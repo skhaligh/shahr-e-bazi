@@ -3,6 +3,7 @@
 // and add `game:<id>` to the labels list in the feedback repo (tools/fetch-feedback.mjs lists unknown ones too).
 //
 // langs: which languages the game itself speaks. variants: separate builds per language.
+// also: the game's other pages and files, saved for offline play along with its start page.
 export const GAMES = [
   {
     id: 'orbie',
@@ -36,10 +37,11 @@ export const GAMES = [
     color: '#9CCB8B',
     langs: ['en'],
     path: 'games/gulp/',
+    also: ['games/gulp/pictures.html', 'games/gulp/3d.html', 'games/gulp/versions.js', 'games/gulp/vendor/three.min.js'],
     title: { fa: 'گالپ، چالهٔ شهر', en: 'Gulp the City Hole' },
     blurb: {
-      fa: 'چالهٔ مهربان همه‌چیز را قورت می‌دهد و سالم به شهر جدید می‌برد. کوچک شروع کن، بزرگ شو!',
-      en: 'A friendly hole swallows the town and delivers it safely to the new city. Start tiny, grow huge!',
+      fa: 'چالهٔ مهربان همه‌چیز را قورت می‌دهد و سالم به شهر جدید می‌برد. سه نسخه: کلاسیک، تصویری برای کوچولوها (۱۲۳، ABC، الفبا) و شهر سه‌بعدی.',
+      en: 'A friendly hole swallows the town and delivers it safely to the new city. Three versions: classic, pictures for little ones (123, ABC, الفبا), and a 3D city.',
     },
     kind: { fa: 'سرگرمی', en: 'Fun' },
   },

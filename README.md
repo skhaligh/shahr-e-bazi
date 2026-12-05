@@ -103,4 +103,9 @@ Push to `main`; GitHub Pages publishes in about a minute. This repo is public, s
 ## Notes
 
 - `cue-cards` loads its photos from loremflickr.com and `skybound` loads three.js from cdnjs, so those two need internet. Some games load Google Fonts and fall back to system fonts without it.
+- `gulp` has three versions, picked from tiles on each one's opening card (`games/gulp/versions.js`):
+  - `index.html`, **v1-2D-En**: the original game.
+  - `pictures.html`, **v2-2D-Pictures**: the same town for children who can't read yet. Every cue is a picture, number or letter; questions are counting, matching, patterns, colours, shadows and first letters in English and Farsi, and a wrong answer just tries again.
+  - `3d.html`, **v3-3D-En**: a bigger, harder 3D city (hills, rivers with bridges, flats, skyscrapers, fog) built with three.js r128, kept in `games/gulp/vendor/` so it works offline. It reuses v1's districts and question bank, copied in; if you change those in `index.html`, copy them across.
+  - Each version saves on the device as you play (`gulp.*`, `gulp-pictures.*`, `gulp-3d.*`): stars and unlocked levels, plus the level in progress every two seconds, so closing the page mid-level loses nothing.
 - All games share one browser storage area (same site), so each keeps its own save keys.

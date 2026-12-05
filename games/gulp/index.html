@@ -109,6 +109,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
       <svg class="logo" viewBox="0 0 72 72" aria-hidden="true"><ellipse cx="36" cy="44" rx="30" ry="20" fill="#2a2320"/><ellipse cx="36" cy="40" rx="26" ry="16" fill="#0e0b0a"/><ellipse cx="27" cy="38" rx="6" ry="7" fill="#fff"/><ellipse cx="45" cy="38" rx="6" ry="7" fill="#fff"/><circle cx="28.5" cy="39" r="3" fill="#222"/><circle cx="46.5" cy="39" r="3" fill="#222"/><path d="M30 48q6 5 12 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="36" y="18" font-size="16" text-anchor="middle">📦</text></svg>
       <div><h1>Gulp</h1><p style="font-weight:800;color:var(--muted)">The Big City Move</p></div>
     </div>
+    <div id="versions"></div>
     <p>The whole town is moving to New Harbour City, and Gulp the friendly hole is the delivery service. Everything Gulp swallows slides down the tunnel and pops up safe in the new town. Start tiny, grow huge, and look after the town's heirlooms on the way.</p>
     <div class="howto">
       <div><b>Move</b>Arrow keys / WASD, or drag anywhere on the screen.</div>
@@ -120,7 +121,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
       <button class="primary" id="playbtn">Play</button>
       <button id="levelsbtn">Choose level</button>
     </div>
-    <p style="font-size:12px;color:var(--muted)">40 levels across 8 districts. No one gets hurt: people step aside and wave, and every item is delivered, not destroyed.</p>
+    <p style="font-size:12px;color:var(--muted)">40 levels across 8 districts. No one gets hurt: people step aside and wave, and every item is delivered, not destroyed. Your progress is saved on this device as you play, so you can stop any time and carry on later.</p>
   </div>
 </div>
 
@@ -161,6 +162,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   </div>
 </div>
 
+<script src="versions.js"></script>
 <script>
 (() => {
 'use strict';
@@ -442,9 +444,31 @@ function beep(freq, dur=0.08, type='sine', vol=0.08){
 const sfx={ gulp:(r)=>beep(clamp(600-r*4,120,600),0.12,'triangle',0.1), big:()=>{beep(180,0.25,'sawtooth',0.07);}, good:()=>{beep(660,0.1);setTimeout(()=>beep(880,0.15),100);setTimeout(()=>beep(1320,0.2),200);}, bad:()=>beep(220,0.25,'triangle',0.05), dig:()=>{beep(300,0.15,'square',0.04);setTimeout(()=>beep(500,0.15,'square',0.04),150);}, win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.25),i*120));} };
 
 /* ---------- Progress ---------- */
+// gulp.progress: levels unlocked and stars won. gulp.run: the level being played right now (where Gulp is,
+// how big, what has been swallowed, time left), saved every few seconds so closing the page loses nothing.
+// The town is rebuilt from the level number, so the run only lists what has changed.
+const PROGRESS_KEY='gulp.progress', RUN_KEY='gulp.run', RUN_GEN=1;
 let progress={unlocked:1,stars:{}};
-try{ const s=localStorage.getItem('gulp.progress'); if(s) progress=Object.assign(progress,JSON.parse(s)); }catch(e){}
-function saveProgress(){ try{ localStorage.setItem('gulp.progress',JSON.stringify(progress)); }catch(e){} }
+try{ const s=localStorage.getItem(PROGRESS_KEY); if(s) progress=Object.assign(progress,JSON.parse(s)); }catch(e){}
+function saveProgress(){ try{ localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress)); }catch(e){} }
+function loadRun(){ try{ const r=JSON.parse(localStorage.getItem(RUN_KEY)||'null'); if(r&&r.gen===RUN_GEN&&r.n>=1&&r.n<=40&&r.n<=progress.unlocked) return r; }catch(e){} return null; }
+function clearRun(){ try{ localStorage.removeItem(RUN_KEY); }catch(e){} }
+function saveRun(){
+  if(!G||G.won||G.over) return;
+  const it=[],unl=[],bl=[];
+  G.items.forEach((o,i)=>{ if(o.state===2) it.push(i); else if(o.kind==='heirloom'&&!o.locked) unl.push(i); });
+  G.bld.forEach((b,i)=>{ if(b.state===2) bl.push(i); });
+  const h=G.hole;
+  const run={gen:RUN_GEN,n:G.cfg.n,x:Math.round(h.x),y:Math.round(h.y),r:+h.r.toFixed(2),time:+G.time.toFixed(1),shovels:G.shovels,got:G.got,count:G.count,sw:G.swallowed,t:Math.round(G.t),it,unl,bl,at:Date.now()};
+  try{ localStorage.setItem(RUN_KEY,JSON.stringify(run)); }catch(e){}
+}
+function applyRun(run){
+  const h=G.hole; h.x=run.x; h.y=run.y; h.r=run.r;
+  G.time=run.time; G.shovels=run.shovels; G.got=run.got; G.count=run.count; G.swallowed=run.sw||{}; G.t=run.t||0; G.hintShown=G.t>25;
+  for(const i of run.it||[]){ const o=G.items[i]; if(o){ o.state=2; if(o.kind==='heirloom') o.locked=false; } }
+  for(const i of run.unl||[]){ const o=G.items[i]; if(o) o.locked=false; }
+  for(const i of run.bl||[]){ const b=G.bld[i]; if(b) b.state=2; }
+}
 
 /* ---------- Game state ---------- */
 const cv=$('#c'), ctx=cv.getContext('2d');
@@ -460,16 +484,26 @@ let cam={x:0,y:0,s:1};
 let toastT=0;
 function toast(msg,ms=2200){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),ms); }
 
-function startLevel(n){
+function startLevel(n,run){
   const cfg=levelCfg(n); const city=genCity(cfg);
-  G={cfg,...city, hole:{x:city.sx,y:city.sy,r:14,vx:0,vy:0}, time:cfg.time, shovels:cfg.shovels, got:0, swallowed:{}, count:0, totalItems:city.items.length, digMode:false, digAnim:0, digTo:null, particles:[], floats:[], qr:rng(n*31+7), used:new Set(), won:false, hintShown:false, t:0};
-  cam={x:city.sx,y:city.sy,s:zoomFor(14)};
+  G={cfg,...city, hole:{x:city.sx,y:city.sy,r:14,vx:0,vy:0}, time:cfg.time, shovels:cfg.shovels, got:0, swallowed:{}, count:0, totalItems:city.items.length, digMode:false, digAnim:0, digTo:null, particles:[], floats:[], qr:rng(n*31+7+(run?run.at%9973:0)), used:new Set(), won:false, over:false, hintShown:false, t:0};
+  if(run) applyRun(run);
+  cam={x:G.hole.x,y:G.hole.y,s:zoomFor(G.hole.r)};
+  progress.last=n; saveProgress(); window.GulpVersions&&GulpVersions.remember('v1');
   state='play';
   showOnly(null); $('#hud').hidden=false;
   $('#lvno').textContent=n; $('#lvname').textContent=cfg.D.name;
   $('#pausegoal').textContent=`Goal: grow to size ${cfg.targetR} and deliver ${cfg.req} heirloom${cfg.req>1?'s':''} before time runs out.`;
   renderHeirHud(); updateHud();
-  toast(`${cfg.D.name}: grow to ${cfg.targetR} and deliver ${cfg.req} heirloom${cfg.req>1?'s':''}!`,3200);
+  toast(run?`Welcome back! ${fmt(G.time)} left in ${cfg.D.name}.`:`${cfg.D.name}: grow to ${cfg.targetR} and deliver ${cfg.req} heirloom${cfg.req>1?'s':''}!`,3200);
+  saveRun();
+}
+function playOrResume(){ const run=loadRun(); if(run) startLevel(run.n,run); else startLevel(Math.min(40,progress.unlocked)); }
+function openMenu(){
+  state='menu'; $('#hud').hidden=true; endJoy(); showOnly('menu');
+  const run=loadRun();
+  $('#playbtn').textContent=run?`Continue level ${run.n} (${fmt(run.time)} left)`:progress.unlocked>1?`Continue (Level ${Math.min(40,progress.unlocked)})`:'Play';
+  if(window.GulpVersions) GulpVersions.mount($('#versions'),'v1');
 }
 function zoomFor(r){ const base=Math.pow(18/r,0.6)*1.1; const fit=clamp(Math.min(vw,vh)/640,0.62,1); return clamp(base*fit,0.2,1.35); }
 function showOnly(id){ for(const o of ['menu','levels','card','pause','result']) $('#'+o).hidden=(o!==id); }
@@ -518,19 +552,20 @@ $('#digbtn').addEventListener('click',()=>{ if(state==='play') setDig(!G.digMode
 $('#pausebtn').addEventListener('click',()=>{ if(state==='play') pauseGame(); });
 $('#mutebtn').addEventListener('click',()=>{ muted=!muted; $('#mutebtn').textContent=muted?'🔇':'🔊'; try{localStorage.setItem('gulp.muted',muted?'1':'0');}catch(e){} });
 $('#mutebtn').textContent=muted?'🔇':'🔊';
-function pauseGame(){ state='pause'; endJoy(); showOnly('pause'); }
+function pauseGame(){ state='pause'; endJoy(); showOnly('pause'); saveRun(); }
 function resumeGame(){ state='play'; showOnly(null); }
 $('#resumebtn').addEventListener('click',resumeGame);
-$('#restartbtn').addEventListener('click',()=>startLevel(G.cfg.n));
+$('#restartbtn').addEventListener('click',()=>{ clearRun(); startLevel(G.cfg.n); });
 $('#quitbtn').addEventListener('click',()=>openLevels());
-$('#playbtn').addEventListener('click',()=>startLevel(Math.min(40,progress.unlocked)));
+$('#playbtn').addEventListener('click',playOrResume);
 $('#levelsbtn').addEventListener('click',openLevels);
-$('#backbtn').addEventListener('click',()=>{ state='menu'; showOnly('menu'); });
+$('#backbtn').addEventListener('click',openMenu);
 $('#mapbtn').addEventListener('click',openLevels);
 $('#againbtn').addEventListener('click',()=>startLevel(G.cfg.n));
 $('#nextbtn').addEventListener('click',()=>{ if(G.cfg.n<40) startLevel(G.cfg.n+1); else openLevels(); });
 
 function openLevels(){
+  if(state==='pause') saveRun();
   state='levels'; $('#hud').hidden=true; endJoy(); showOnly('levels');
   const wrap=$('#levelscroll'); wrap.innerHTML='';
   DISTRICTS.forEach((d,di)=>{
@@ -628,7 +663,7 @@ function grow(it,isBld){
   if(Math.floor(before/10)!==Math.floor(h.r/10)) G.floats.push({x:h.x,y:h.y-h.r-10,text:'Bigger!',t:1.2});
 }
 function finish(win){
-  G.won=win; state='result'; endJoy(); $('#hud').hidden=true;
+  G.won=win; G.over=true; state='result'; endJoy(); $('#hud').hidden=true; clearRun();
   const cfg=G.cfg, n=cfg.n;
   const pct=G.count/Math.max(1,G.totalItems+G.bld.length);
   const timeLeft=G.time/cfg.time;
@@ -734,15 +769,18 @@ const shadeCache={};
 function shade(hex,amt){ const key=hex+amt; if(shadeCache[key]) return shadeCache[key]; const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255; const f=c=>clamp(Math.round(amt<0?c*(1+amt):c+(255-c)*amt),0,255); const out=`rgb(${f(r)},${f(g)},${f(b)})`; shadeCache[key]=out; return out; }
 
 /* ---------- Loop ---------- */
-let last=performance.now();
+let last=performance.now(), lastSave=0;
 function loop(now){
   const dt=Math.min(0.05,(now-last)/1000); last=now;
-  if(state==='play') update(dt);
+  if(state==='play'){ update(dt); if(now-lastSave>2000){ lastSave=now; saveRun(); } }
   render();
   requestAnimationFrame(loop);
 }
 function start(){
-  if(progress.unlocked>1) $('#playbtn').textContent=`Continue (Level ${Math.min(40,progress.unlocked)})`;
+  const keep=()=>{ if(state==='play'||state==='card'||state==='pause') saveRun(); };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ keep(); if(state==='play') pauseGame(); } });
+  window.addEventListener('pagehide',keep);
+  openMenu();
   requestAnimationFrame(loop);
 }
 start();
