@@ -1,5 +1,11 @@
 [
   {
+    "game": "flight-simulator",
+    "idea": { "fa": "شبیه‌ساز پرواز حالا ۷ مرحله دارد (بلند شدن، دورِ فرودگاه، فرود، فرود در باد، پرواز در شب، باندِ کوتاه و مسابقهٔ حلقه‌ها) با ستاره و سکه. با سکه‌ها در آشیانه هواپیمای تازه، خلبانِ خودکار، باکِ بزرگ، دودِ رنگی و چراغِ فرود بخر", "en": "The flight simulator now has 7 levels (take off, circuit, land, crosswind, night flight, short runway and a ring race) with stars and coins. Spend the coins in the hangar on new planes, an autopilot, a bigger fuel tank, rainbow smoke and landing lights" },
+    "by": "",
+    "date": "2026-12-12"
+  },
+  {
     "game": "gulp",
     "idea": { "fa": "گالپ حالا سه نسخه دارد: کلاسیک، تصویری برای کوچولوها (۱۲۳، ABC، الفبا) و شهرِ سه‌بعدی با تپه، رودخانه، برج و آپارتمان. بازی هم خودش ذخیره می‌شود", "en": "Gulp now has three versions: classic, pictures for little ones (123, ABC, الفبا), and a 3D city with hills, rivers, towers and flats. It also saves your game as you play" },
     "by": "سادات",
