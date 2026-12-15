@@ -163,17 +163,22 @@ dialog ol { padding-inline-start: 22px; margin: 8px 0 16px; }
 /* ---------- play page ---------- */
 body.play { background: #111; overflow: hidden; height: 100dvh; }
 .stage { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #111; }
-.dock { position: fixed; inset-block-start: 0; inset-inline: 0; display: flex; justify-content: center; pointer-events: none; z-index: 10; }
+/* The menu tab sits on the right edge, a third of the way down: the top centre and the top-left corner
+   belong to iPad's own window controls, and game HUDs and touch buttons live in the corners. */
+.dock {
+  position: fixed; right: env(safe-area-inset-right, 0px); top: 34%;
+  display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; z-index: 10;
+}
 .dock > * { pointer-events: auto; }
 .dock .tab {
-  min-width: 64px; height: 26px; padding: 0 14px; font-size: 15px; line-height: 1; font-weight: 900;
-  color: var(--ink); background: var(--yellow); border: var(--line); border-top: 0; border-radius: 0 0 14px 14px;
+  width: 28px; height: 64px; padding: 0; font-size: 15px; line-height: 1; font-weight: 900;
+  color: var(--ink); background: var(--yellow); border: var(--line); border-right: 0; border-radius: 14px 0 0 14px;
   cursor: pointer; opacity: .78;
 }
 .dock .tab:hover { opacity: 1; }
 .dock .bar {
-  display: flex; gap: 8px; padding: 8px 10px 10px; background: var(--cream);
-  border: var(--line); border-top: 0; border-radius: 0 0 22px 22px; box-shadow: var(--drop);
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 10px 10px 10px; background: var(--cream);
+  border: var(--line); border-right: 0; border-radius: 22px 0 0 22px; box-shadow: var(--drop);
 }
 .lost { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: var(--cream); color: var(--ink); }
 
