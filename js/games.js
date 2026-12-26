@@ -94,6 +94,23 @@ export const GAMES = [
     kind: { fa: 'عددها', en: 'Numbers' },
   },
   {
+    id: 'kashikari',
+    color: '#22A9A3',
+    langs: ['fa'],
+    path: 'games/kashikari/',
+    also: [
+      'games/kashikari/style.css',
+      ...['main', 'building', 'play', 'workshop', 'art', 'shapes', 'rules', 'levels', 'save', 'sound', 'ui'].map((f) => `games/kashikari/js/${f}.js`),
+      'fonts/Vazirmatn-wght.woff2',
+    ],
+    title: { fa: 'کاشی‌کاری', en: 'Kashikari, the Tile Maker' },
+    blurb: {
+      fa: 'کاشی بچین و ساختمان را پر از نقش کن: الگو، آینه، و نصف و ربع. دو نفره هم می‌شود، هر کس نیمی از کاشی را دارد!',
+      en: 'Lay tiles and fill a building with your own art: patterns, mirrors, halves and quarters. Two can play on one iPad, each holding half of the answer.',
+    },
+    kind: { fa: 'شکل و ریاضی', en: 'Shapes & maths' },
+  },
+  {
     id: 'dast-be-dast',
     color: '#FFE9B8',
     langs: ['fa'],
