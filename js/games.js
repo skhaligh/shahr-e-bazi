@@ -117,8 +117,8 @@ export const GAMES = [
     path: 'games/dast-be-dast/',
     title: { fa: 'دست‌به‌دست', en: 'Dast be Dast' },
     blurb: {
-      fa: 'حرف‌ها دست هم را می‌گیرند و کلمه می‌شوند. آب، باد، بادام…',
-      en: 'Letters hold hands and turn into words. First Farsi reading.',
+      fa: 'حرف‌ها دست هم را می‌گیرند و کلمه می‌شوند، و کلمه‌ها قصه‌ها را درست می‌کنند. آب، باد، بادام…',
+      en: 'Letters hold hands and turn into words, and the words mend little stories. First Farsi reading.',
     },
     kind: { fa: 'حرف و کلمه', en: 'Letters & words' },
   },

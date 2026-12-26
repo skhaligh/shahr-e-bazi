@@ -41,7 +41,7 @@ Then open http://localhost:8765.
 
 Where each game came from: `orbie`, `orbie-fa`, `hoot` are the single-file builds of the `orbies-journey` repo; `yeki-bud` and `dast-be-dast` are the `dist.nosync/` builds of `Pahlevan-Kuchuloo`; `cue-cards` is the Codex Apps root project; `kashikari` was written here and this folder is its source; the rest are single HTML files.
 
-Parents can record the words of `yeki-bud` and `dast-be-dast` on the device itself: in the game, hold the faded ring for 3 seconds (`dast-be-dast`: top-left of the paper; `yeki-bud`: inside the sticker book), then "Record your voice". Recordings stay on that device; `play.html` allows the microphone in the game's frame for this.
+Parents can record the words of `yeki-bud` and `dast-be-dast` on the device itself: in the game, hold the faded ring for 3 seconds (`dast-be-dast`: top-left of the book it opens with; `yeki-bud`: inside the sticker book), then "Record your voice". Recordings stay on that device; `play.html` allows the microphone in the game's frame for this.
 
 `kashikari` (کاشی‌کاری) is plain ES modules, no build step. `js/shapes.js` (tile geometry), `js/rules.js` (patterns, mirrors, fractions, two players) and `js/levels.js` (all 48 panels) know nothing about the screen, so the tests can prove that every panel can be finished and that no two-player panel can be finished from one tray:
 
