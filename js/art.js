@@ -118,6 +118,20 @@ const COVERS = {
     <circle cx="58" cy="26" r="20" fill="#fff" ${K}/><text x="58" y="36" text-anchor="middle" font-size="26" fill="${INK}" ${F}>۳</text>
     <circle cx="160" cy="68" r="20" fill="#fff" ${K}/><text x="160" y="78" text-anchor="middle" font-size="26" fill="${INK}" ${F}>۲</text>`),
 
+  kashikari: () => svg(`
+    <rect width="320" height="200" fill="#F2D9A6"/>
+    <path d="M0 40h320M0 80h320M0 120h320M0 160h320M40 0v40M120 0v40M200 0v40M280 0v40M0 40v40M80 40v40M160 40v40M240 40v40M40 80v40M280 80v40M0 120v40M320 120v40M40 160v40M280 160v40" stroke="#E0BE80" stroke-width="3"/>
+    <rect x="66" y="6" width="188" height="188" rx="12" fill="#1F49B6" ${K}/>
+    <g ${K}>
+      <path d="M76 16h50l-50 50z" fill="#22B8B0"/><path d="M244 16h-50l50 50z" fill="#22B8B0"/><path d="M76 184h50l-50-50z" fill="#22B8B0"/>
+      <polygon points="160 34 179.3 53.3 206.7 53.3 206.7 80.7 226 100 206.7 119.3 206.7 146.7 179.3 146.7 160 166 140.7 146.7 113.3 146.7 113.3 119.3 94 100 113.3 80.7 113.3 53.3 140.7 53.3" fill="#FFCE3A"/>
+      <polygon points="160 62 171.1 73.1 186.9 73.1 186.9 88.9 198 100 186.9 111.1 186.9 126.9 171.1 126.9 160 138 148.9 126.9 133.1 126.9 133.1 111.1 122 100 133.1 88.9 133.1 73.1 148.9 73.1" fill="#fff"/>
+    </g>
+    <path d="M194 184h50v-50z" fill="none" stroke="#9DB6F2" stroke-width="4" stroke-dasharray="7 9" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(26 22) rotate(13)"><path d="M212 112h56l0-56z" fill="#22B8B0" ${K}/><path d="M238 100h18v-18z" fill="#7BE3D8"/></g>
+    ${eyes(160, 92, 24, 8)}<path d="M148 109q12 12 24 0" fill="none" ${K}/>
+    ${star(34, 40, 0.8, '#22B8B0')}${star(32, 156, 0.6, '#1F49B6')}${star(288, 38, 0.6, '#FF9A3C')}`),
+
   'dast-be-dast': () => svg(`
     <rect width="320" height="200" fill="#FFE9B8"/>
     <path d="M24 164h272" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/>
