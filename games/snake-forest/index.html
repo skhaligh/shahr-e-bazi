@@ -48,7 +48,8 @@
     font: inherit; font-size: 13px; border-radius: 9px; padding: 7px 10px;
     background: #1a2c1f; color: #dfeee2; border: 1px solid rgba(255,255,255,.12); cursor: pointer;
   }
-  .dpad { display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(2, 34px); gap: 4px; }
+  /* ltr: the page is right-to-left, which would put ← on the right */
+  .dpad { direction: ltr; display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(2, 34px); gap: 4px; }
   .dpad .btn { padding: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
   .dpad .up { grid-column: 2; grid-row: 1; }
   .dpad .left { grid-column: 1; grid-row: 2; }

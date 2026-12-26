@@ -55,10 +55,12 @@
   #bottom-hint { position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
     font-size:11.5px; color:rgba(255,255,255,.62); letter-spacing:.4px; padding:6px 16px; white-space:nowrap; }
   #bottom-hint b { color:#ffd166; font-weight:600; }
-  #mute-btn { position:absolute; top:16px; left:18px; width:44px; height:44px; border-radius:12px;
+  #mute-btn, #pause-btn { position:absolute; top:16px; left:18px; width:44px; height:44px; border-radius:12px;
     border:1px solid rgba(255,255,255,.16); background:rgba(8,18,34,.5); color:#fff; font-size:20px;
     cursor:pointer; pointer-events:auto; backdrop-filter:blur(8px); }
-  #mute-btn:active { transform:scale(.94); }
+  #mute-btn:active, #pause-btn:active { transform:scale(.94); }
+  #pause-btn { left:70px; display:flex; align-items:center; justify-content:center; padding:0; }
+  #pause-btn svg { width:20px; height:20px; }
 
   /* ---------- Overlays ---------- */
   .overlay { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
@@ -214,6 +216,7 @@
   <div id="adi-box" class="glass"><canvas id="adi"></canvas><div id="view-label">CHASE</div></div>
   <div id="bottom-hint" class="glass"><b>W/S</b> throttle · <b>↑/↓</b> pitch · <b>←/→</b> roll · <b>Q/E</b> rudder · <b>SPACE</b> brake · <b>V</b> view · <b>P</b> pause · <b>M</b> sound</div>
   <button id="mute-btn" title="Mute (M)">🔊</button>
+  <button id="pause-btn" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" fill="#fff"/></svg></button>
 </div>
 
 <div id="touch" class="hidden">
@@ -311,7 +314,7 @@
 </div>
 
 <div id="pause-overlay" class="overlay hidden">
-  <div class="card" id="pause-card"><h2>PAUSED</h2><p>Press <kbd>P</kbd> to resume</p>
+  <div class="card" id="pause-card"><h2>PAUSED</h2><p>Tap RESUME or press <kbd>P</kbd></p>
     <div class="row-btns">
       <button class="btn btn-sm btn-ghost" id="p-levels">LEVELS</button>
       <button class="btn btn-sm" id="p-resume">RESUME</button>
@@ -1632,6 +1635,7 @@ el('r-next').addEventListener('click', () => { if (MS.level < LEVELS.length - 1)
 el('p-resume').addEventListener('click', e => { e.currentTarget.blur(); togglePause(); });
 el('p-levels').addEventListener('click', showMenu);
 el('mute-btn').addEventListener('click', toggleMute);
+el('pause-btn').addEventListener('click', e => { e.currentTarget.blur(); togglePause(); });
 window.addEventListener('keydown', e => {
   if (S.mode === 'menu' && !hangarOpen && el('brief-overlay').classList.contains('hidden')) {
     const n = /^Digit([1-7])$/.exec(e.code);

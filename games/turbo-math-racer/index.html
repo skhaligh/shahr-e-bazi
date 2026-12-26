@@ -414,35 +414,36 @@
   /* ---------------------------------------------------------
      PERSISTENCE
   --------------------------------------------------------- */
-  var hasStorage = (typeof window.storage !== 'undefined' && window.storage);
   var highScore = 0;
   var careerTotal = 0;
   var muted = false;
   var settings = { mode:'mixed', difficulty:'medium' };
   var garage = { color:'cyan', style:'standard' };
 
-  function sget(key){ return window.storage.get(key,false); }
-  function sset(key,val){ try{ window.storage.set(key,val,false); }catch(e){} }
+  // Kept on the device. A browser that refuses storage (private mode) still plays, it just forgets.
+  function sget(key){ try{ return window.localStorage.getItem(key); }catch(e){ return null; } }
+  function sset(key,val){ try{ window.localStorage.setItem(key,val); }catch(e){} }
+  function sgetObj(key){ try{ return JSON.parse(sget(key)) || {}; }catch(e){ return {}; } }
 
   function loadPrefs(){
-    if(!hasStorage){ refreshMenuUI(); return; }
-    sget('tmr.highScore').then(function(r){ if(r&&r.value){ highScore=parseInt(r.value,10)||0; } refreshMenuUI(); }).catch(function(){});
-    sget('tmr.career').then(function(r){ if(r&&r.value){ careerTotal=parseInt(r.value,10)||0; } refreshMenuUI(); }).catch(function(){});
-    sget('tmr.muted').then(function(r){ if(r&&r.value==='1'){ setMuted(true); } }).catch(function(){});
-    sget('tmr.settings').then(function(r){
-      if(r&&r.value){ try{ var s=JSON.parse(r.value); if(s.mode) settings.mode=s.mode; if(s.difficulty) settings.difficulty=s.difficulty; }catch(e){} }
-      buildSegs();
-    }).catch(function(){ buildSegs(); });
-    sget('tmr.garage').then(function(r){
-      if(r&&r.value){ try{ var g=JSON.parse(r.value); if(g.color) garage.color=g.color; if(g.style) garage.style=g.style; }catch(e){} }
-      validateGarageSelection();
-    }).catch(function(){});
+    highScore = Math.max(0, parseInt(sget('tmr.highScore'),10)||0);
+    careerTotal = Math.max(0, parseInt(sget('tmr.career'),10)||0);
+    if(sget('tmr.muted')==='1') setMuted(true);
+    var s = sgetObj('tmr.settings');
+    if(findById(MATH_MODES, s.mode)) settings.mode = s.mode;
+    if(findById(DIFFS, s.difficulty)) settings.difficulty = s.difficulty;
+    buildSegs();
+    var g = sgetObj('tmr.garage');
+    if(g.color) garage.color = g.color;
+    if(g.style) garage.style = g.style;
+    validateGarageSelection();
+    refreshMenuUI();
   }
-  function saveHigh(){ if(hasStorage) sset('tmr.highScore', String(highScore)); }
-  function saveCareer(){ if(hasStorage) sset('tmr.career', String(careerTotal)); }
-  function saveMuted(){ if(hasStorage) sset('tmr.muted', muted?'1':'0'); }
-  function saveSettings(){ if(hasStorage) sset('tmr.settings', JSON.stringify(settings)); }
-  function saveGarage(){ if(hasStorage) sset('tmr.garage', JSON.stringify(garage)); }
+  function saveHigh(){ sset('tmr.highScore', String(highScore)); }
+  function saveCareer(){ sset('tmr.career', String(careerTotal)); }
+  function saveMuted(){ sset('tmr.muted', muted?'1':'0'); }
+  function saveSettings(){ sset('tmr.settings', JSON.stringify(settings)); }
+  function saveGarage(){ sset('tmr.garage', JSON.stringify(garage)); }
 
   function validateGarageSelection(){
     var c = findById(CAR_COLORS, garage.color);

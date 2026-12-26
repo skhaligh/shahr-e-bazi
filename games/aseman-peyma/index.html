@@ -349,7 +349,7 @@ if(matchMedia('(pointer:coarse)').matches||'ontouchstart'in window)document.body
 const hold=(id,set)=>{const el=document.getElementById(id);
   el.addEventListener('pointerdown',e=>{e.preventDefault();set(true)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>set(false)))};
-hold('tUp',v=>tThrottle=v?1:0);hold('tDn',v=>tThrottle=v?-1:tThrottle);hold('tBr',v=>tBrake=v);
+hold('tUp',v=>tThrottle=v?1:0);hold('tDn',v=>tThrottle=v?-1:0);hold('tBr',v=>tBrake=v);
 
 /* ================= توست ================= */
 function toast(msg,stay){const t=document.createElement('div');t.className='toast';t.textContent=msg;
