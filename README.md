@@ -41,6 +41,8 @@ Then open http://localhost:8765.
 
 Where each game came from: `orbie`, `orbie-fa`, `hoot` are the single-file builds of the `orbies-journey` repo; `yeki-bud` and `dast-be-dast` are the `dist.nosync/` builds of `Pahlevan-Kuchuloo`; `cue-cards` is the Codex Apps root project; the rest are single HTML files.
 
+Parents can record the words of `yeki-bud` and `dast-be-dast` on the device itself: in the game, hold the faded ring for 3 seconds (`dast-be-dast`: top-left of the paper; `yeki-bud`: inside the sticker book), then "Record your voice". Recordings stay on that device; `play.html` allows the microphone in the game's frame for this.
+
 ## Feedback inbox
 
 Kids' ideas go: page → Cloudflare Worker (`worker/`) → an issue in the private repo `skhaligh/shahr-e-bazi-feedback`, labelled `game:<id>`, `kind:<feature|bug|new-game>` and `rating:<1-5>`. Drawings are saved in that repo under `drawings/`. The Worker exists so the GitHub token never appears in this public site.
